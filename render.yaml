@@ -1,0 +1,32 @@
+# Render Blueprint — deploys this repo as a free Web Service.
+#
+# How to use it:
+#   1. Create a free Neon Postgres project (https://neon.tech) and copy its
+#      JDBC connection string (jdbc:postgresql://...?sslmode=require).
+#   2. In Render, create a new Blueprint / Web Service from this repo.
+#      Render reads this file and creates the service below.
+#   3. In the Render dashboard, set SPRING_DATASOURCE_URL to the Neon JDBC
+#      URL, plus SPRING_DATASOURCE_USERNAME and SPRING_DATASOURCE_PASSWORD.
+#      They are marked `sync: false` here on purpose: no secrets are stored
+#      in this file or in the repo.
+#
+# Notes:
+# - `plan: free` is Render Free (512 MB RAM, 0.1 CPU). The service sleeps
+#   after 15 minutes idle and takes ~1 minute to wake up.
+# - The container honours Render's $PORT automatically (see
+#   server.port=${PORT:8080} in src/main/resources/application.properties).
+services:
+  - type: web
+    name: expences-tracker
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: JAVA_OPTS
+        value: -Xmx384m -Xms128m -XX:+UseSerialGC
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
